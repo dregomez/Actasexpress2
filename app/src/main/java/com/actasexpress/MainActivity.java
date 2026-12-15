@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.view.Gravity;
-import android.view.View;
 import android.widget.*;
 import android.content.Intent;
 import android.net.Uri;
@@ -15,6 +14,7 @@ import java.net.URLEncoder;
 public class MainActivity extends Activity {
 
     private EditText curpInput;
+    private Spinner tipoActa;
     private static final String WHATSAPP = "524771268049";
 
     @Override
@@ -25,6 +25,9 @@ public class MainActivity extends Activity {
         principal.setOrientation(LinearLayout.VERTICAL);
         principal.setPadding(35, 45, 35, 35);
         principal.setBackgroundColor(Color.rgb(241, 245, 249));
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(principal);
 
         LinearLayout encabezado = new LinearLayout(this);
         encabezado.setOrientation(LinearLayout.VERTICAL);
@@ -67,11 +70,47 @@ public class MainActivity extends Activity {
         tarjeta.addView(solicitud);
 
         TextView instruccion = new TextView(this);
-        instruccion.setText("Ingresa tu CURP para iniciar tu solicitud.");
+        instruccion.setText("Selecciona el documento que necesitas.");
         instruccion.setTextSize(15);
         instruccion.setTextColor(Color.DKGRAY);
-        instruccion.setPadding(0, 12, 0, 20);
+        instruccion.setPadding(0, 12, 0, 15);
         tarjeta.addView(instruccion);
+
+        TextView etiquetaTipo = new TextView(this);
+        etiquetaTipo.setText("Tipo de acta:");
+        etiquetaTipo.setTextSize(16);
+        etiquetaTipo.setTextColor(Color.rgb(18, 54, 91));
+        tarjeta.addView(etiquetaTipo);
+
+        tipoActa = new Spinner(this);
+
+        String[] opciones = {
+            "Selecciona un tipo de acta",
+            "Acta de nacimiento",
+            "Acta de matrimonio",
+            "Acta de defunción",
+            "Acta de divorcio"
+        };
+
+        ArrayAdapter<String> adaptador = new ArrayAdapter<>(
+            this,
+            android.R.layout.simple_spinner_item,
+            opciones
+        );
+
+        adaptador.setDropDownViewResource(
+            android.R.layout.simple_spinner_dropdown_item
+        );
+
+        tipoActa.setAdapter(adaptador);
+        tarjeta.addView(tipoActa);
+
+        TextView etiquetaCurp = new TextView(this);
+        etiquetaCurp.setText("Ingresa tu CURP:");
+        etiquetaCurp.setTextSize(16);
+        etiquetaCurp.setTextColor(Color.rgb(18, 54, 91));
+        etiquetaCurp.setPadding(0, 20, 0, 5);
+        tarjeta.addView(etiquetaCurp);
 
         curpInput = new EditText(this);
         curpInput.setHint("Escribe tu CURP");
@@ -88,18 +127,25 @@ public class MainActivity extends Activity {
         enviar.setTextColor(Color.WHITE);
         enviar.setBackgroundTintList(
             android.content.res.ColorStateList.valueOf(
-                Color.rgb(22, 131, 74)));
+                Color.rgb(22, 131, 74)
+            )
+        );
+
         LinearLayout.LayoutParams parametros =
             new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+
         parametros.topMargin = 25;
         tarjeta.addView(enviar, parametros);
 
         enviar.setOnClickListener(v -> enviarWhatsApp());
 
         TextView privacidad = new TextView(this);
-        privacidad.setText("Tu solicitud se prepara para enviarse por WhatsApp.");
+        privacidad.setText(
+            "Tu solicitud se prepara para enviarse por WhatsApp."
+        );
         privacidad.setTextSize(12);
         privacidad.setTextColor(Color.GRAY);
         privacidad.setPadding(0, 20, 0, 0);
@@ -108,7 +154,9 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams tarjetaParams =
             new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+
         tarjetaParams.topMargin = 25;
         principal.addView(tarjeta, tarjetaParams);
 
@@ -120,12 +168,20 @@ public class MainActivity extends Activity {
         pie.setPadding(0, 30, 0, 0);
         principal.addView(pie);
 
-        setContentView(principal);
+        setContentView(scroll);
     }
 
     private void enviarWhatsApp() {
+
         String curp = curpInput.getText().toString()
-                .trim().toUpperCase();
+            .trim().toUpperCase();
+
+        if (tipoActa.getSelectedItemPosition() == 0) {
+            Toast.makeText(this,
+                "Selecciona el tipo de acta",
+                Toast.LENGTH_LONG).show();
+            return;
+        }
 
         if (!curp.matches("[A-Z0-9]{18}")) {
             Toast.makeText(this,
@@ -135,12 +191,23 @@ public class MainActivity extends Activity {
         }
 
         try {
-            String mensaje = "Hola, solicito un acta. Mi CURP es: " + curp;
+            String documento =
+                tipoActa.getSelectedItem().toString();
+
+            String mensaje =
+                "Hola, solicito el siguiente documento: "
+                + documento
+                + ". Mi CURP es: "
+                + curp;
+
             String url = "https://wa.me/" + WHATSAPP
                 + "?text=" + URLEncoder.encode(mensaje, "UTF-8");
 
-            Intent intent = new Intent(Intent.ACTION_VIEW,
-                Uri.parse(url));
+            Intent intent = new Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse(url)
+            );
+
             startActivity(intent);
 
         } catch (Exception e) {
