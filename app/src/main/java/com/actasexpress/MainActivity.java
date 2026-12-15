@@ -14,8 +14,8 @@ public class MainActivity extends Activity {
 
     private EditText curpInput;
 
-    private static final String WHATSAPP = "52AQUI_TU_NUMERO";
-
+    private static final String WHATSAPP = "524771268049";
+    
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
