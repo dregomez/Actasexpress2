@@ -228,6 +228,41 @@ public class MainActivity extends Activity {
             return;
         }
 
+@Override
+protected void onResume() {
+    super.onResume();
+
+    android.content.SharedPreferences prefs =
+        getSharedPreferences("ActasExpress", MODE_PRIVATE);
+
+    String documento =
+        prefs.getString("documento_pendiente", null);
+
+    if (documento != null) {
+
+        prefs.edit()
+            .remove("documento_pendiente")
+            .apply();
+
+        try {
+            String url = "https://wa.me/" + WHATSAPP
+                + "?text=" + URLEncoder.encode(documento, "UTF-8");
+
+            Intent intent = new Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse(url)
+            );
+
+            startActivity(intent);
+
+        } catch (Exception e) {
+            Toast.makeText(this,
+                "No se pudo abrir el segundo mensaje",
+                Toast.LENGTH_LONG).show();
+        }
+    }
+}
+
         try {
             String documento =
                 tipoActa.getSelectedItem().toString();
