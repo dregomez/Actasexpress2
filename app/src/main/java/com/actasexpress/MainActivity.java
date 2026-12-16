@@ -257,8 +257,6 @@ try {
         Toast.LENGTH_LONG).show();
 }
 }
-
-
 @Override
 protected void onResume() {
     super.onResume();
@@ -293,33 +291,6 @@ protected void onResume() {
         }
     }
 }
-
-        try {
-            String documento =
-                tipoActa.getSelectedItem().toString();
-
-            String mensaje =
-                "Hola, solicito el siguiente documento: "
-                + documento
-                + ". Mi CURP es: "
-                + curp;
-
-            String url = "https://wa.me/" + WHATSAPP
-                + "?text=" + URLEncoder.encode(mensaje, "UTF-8");
-
-            Intent intent = new Intent(
-                Intent.ACTION_VIEW,
-                Uri.parse(url)
-            );
-
-            startActivity(intent);
-
-        } catch (Exception e) {
-            Toast.makeText(this,
-                "No se pudo abrir WhatsApp",
-                Toast.LENGTH_LONG).show();
-        }
-    }
 
     private GradientDrawable rounded(int color, int radio) {
         GradientDrawable fondo = new GradientDrawable();
