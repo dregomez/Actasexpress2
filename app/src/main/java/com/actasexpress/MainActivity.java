@@ -227,6 +227,37 @@ public class MainActivity extends Activity {
                 Toast.LENGTH_LONG).show();
             return;
         }
+try {
+    String documento =
+        tipoActa.getSelectedItem().toString();
+
+    getSharedPreferences("ActasExpress", MODE_PRIVATE)
+        .edit()
+        .putString("documento_pendiente", documento)
+        .apply();
+
+    String url = "https://wa.me/" + WHATSAPP
+        + "?text=" + URLEncoder.encode(curp, "UTF-8");
+
+    Intent intent = new Intent(
+        Intent.ACTION_VIEW,
+        Uri.parse(url)
+    );
+
+    startActivity(intent);
+
+} catch (Exception e) {
+    getSharedPreferences("ActasExpress", MODE_PRIVATE)
+        .edit()
+        .remove("documento_pendiente")
+        .apply();
+
+    Toast.makeText(this,
+        "No se pudo abrir WhatsApp",
+        Toast.LENGTH_LONG).show();
+}
+}
+
 
 @Override
 protected void onResume() {
