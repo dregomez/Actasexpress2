@@ -244,7 +244,7 @@ try {
         Uri.parse(url)
     );
 
-    startActivity(intent);
+    startActivity(intent);startActivity(intent2);
 
 } catch (Exception e) {
     getSharedPreferences("ActasExpress", MODE_PRIVATE)
